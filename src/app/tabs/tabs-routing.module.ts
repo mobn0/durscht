@@ -8,29 +8,34 @@ const routes: Routes = [
     component: TabsPage,
     children: [
       {
-        path: 'tab1',
-        loadChildren: () => import('../tab1/tab1.module').then(m => m.Tab1PageModule)
+        path: 'heute',
+        loadChildren: () => import('../pages/heute/heute.module').then((m) => m.HeutePageModule),
       },
       {
-        path: 'tab2',
-        loadChildren: () => import('../tab2/tab2.module').then(m => m.Tab2PageModule)
+        path: 'verlauf',
+        loadChildren: () => import('../pages/verlauf/verlauf.module').then((m) => m.VerlaufPageModule),
       },
       {
-        path: 'tab3',
-        loadChildren: () => import('../tab3/tab3.module').then(m => m.Tab3PageModule)
+        path: 'statistik',
+        loadChildren: () => import('../pages/statistik/statistik.module').then((m) => m.StatistikPageModule),
+      },
+      {
+        path: 'einstellungen',
+        loadChildren: () =>
+          import('../pages/einstellungen/einstellungen.module').then((m) => m.EinstellungenPageModule),
       },
       {
         path: '',
-        redirectTo: '/tabs/tab1',
-        pathMatch: 'full'
-      }
-    ]
+        redirectTo: '/tabs/heute',
+        pathMatch: 'full',
+      },
+    ],
   },
   {
     path: '',
-    redirectTo: '/tabs/tab1',
-    pathMatch: 'full'
-  }
+    redirectTo: '/tabs/heute',
+    pathMatch: 'full',
+  },
 ];
 
 @NgModule({
