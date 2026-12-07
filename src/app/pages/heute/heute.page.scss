@@ -1,0 +1,27 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 8px;
+
+  p {
+    margin: 12px 0 0;
+    color: var(--ion-color-medium);
+  }
+
+  .done {
+    color: var(--ion-color-success);
+    font-weight: 600;
+  }
+}
+
+.total {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.unit {
+  margin-top: 4px;
+  color: var(--ion-color-medium);
+}

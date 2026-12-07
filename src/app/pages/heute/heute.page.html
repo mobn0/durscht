@@ -5,9 +5,40 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Heute</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <div class="progress">
+    <app-progress-ring [value]="progress()" [size]="220">
+      <span class="total">{{ total() | number }}</span>
+      <span class="unit">von {{ goal() | number }} ml</span>
+    </app-progress-ring>
+    @if (remaining() > 0) {
+      <p>Noch {{ remaining() | number }} ml bis zum Ziel</p>
+    } @else {
+      <p class="done">Ziel erreicht!</p>
+    }
+  </div>
+
+  <ion-list-header>
+    <ion-label>Getränke heute</ion-label>
+  </ion-list-header>
+  <ion-list>
+    @for (drink of drinkService.todayDrinks(); track drink.id) {
+      <ion-item>
+        <app-drink-item [drink]="drink" [type]="drinkService.typeById(drink.type_id)"></app-drink-item>
+      </ion-item>
+    } @empty {
+      <ion-item lines="none">
+        <ion-label color="medium">Heute noch nichts getrunken.</ion-label>
+      </ion-item>
+    }
+  </ion-list>
 </ion-content>

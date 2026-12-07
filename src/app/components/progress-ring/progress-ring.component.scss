@@ -1,0 +1,36 @@
+:host {
+  position: relative;
+  display: inline-block;
+}
+
+svg {
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+}
+
+.track {
+  stroke: var(--ion-color-light-shade);
+}
+
+.bar {
+  stroke: var(--ion-color-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+
+  &.done {
+    stroke: var(--ion-color-success);
+  }
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}

@@ -1,0 +1,13 @@
+<div class="icon" slot="start" [style.background]="type()?.color ?? 'var(--ion-color-medium)'">
+  <ion-icon [name]="type()?.icon ?? 'water'"></ion-icon>
+</div>
+<ion-label>
+  <h2>{{ type()?.name ?? 'Getränk' }}</h2>
+  @if (drink().note) {
+    <p>{{ drink().note }}</p>
+  }
+</ion-label>
+<div class="meta" slot="end">
+  <strong>{{ drink().amount_ml | number }} ml</strong>
+  <span>{{ drink().drunk_at | date: 'HH:mm' }}</span>
+</div>
