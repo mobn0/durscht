@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { DrinkService } from './services/drink.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +8,9 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  private drinkService = inject(DrinkService);
+
+  constructor() {
+    this.drinkService.load().catch((err) => console.error('load failed', err));
+  }
 }
