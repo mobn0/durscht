@@ -8,3 +8,12 @@ export function daysAgo(days: number): Date {
   d.setDate(d.getDate() - days);
   return d;
 }
+
+// ion-datetime wants a local time string without timezone, e.g. 2026-12-07T14:30:00
+export function toLocalIso(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:00`
+  );
+}

@@ -5,6 +5,10 @@ const routes: Routes = [
   {
     path: '',
     loadChildren: () => import('./tabs/tabs.module').then(m => m.TabsPageModule)
+  },
+  {
+    path: 'drink/new',
+    loadChildren: () => import('./pages/drink-form/drink-form.module').then(m => m.DrinkFormPageModule)
   }
 ];
 @NgModule({

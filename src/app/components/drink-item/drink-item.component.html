@@ -1,4 +1,4 @@
-<div class="icon" slot="start" [style.background]="type()?.color ?? 'var(--ion-color-medium)'">
+<div class="icon" [style.background]="type()?.color ?? 'var(--ion-color-medium)'">
   <ion-icon [name]="type()?.icon ?? 'water'"></ion-icon>
 </div>
 <ion-label>
@@ -7,7 +7,7 @@
     <p>{{ drink().note }}</p>
   }
 </ion-label>
-<div class="meta" slot="end">
+<div class="meta">
   <strong>{{ drink().amount_ml | number }} ml</strong>
   <span>{{ drink().drunk_at | date: 'HH:mm' }}</span>
 </div>

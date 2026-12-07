@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RefresherCustomEvent } from '@ionic/angular/lazy';
+import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { DrinkService } from '../../services/drink.service';
 
 @Component({
@@ -10,11 +10,32 @@ import { DrinkService } from '../../services/drink.service';
 })
 export class HeutePage {
   drinkService = inject(DrinkService);
+  private toast = inject(ToastController);
+
+  quickAmounts = [250, 330, 500];
 
   goal = signal(2000);
   total = this.drinkService.todayTotal;
   progress = computed(() => this.total() / this.goal());
   remaining = computed(() => Math.max(0, this.goal() - this.total()));
+
+  async quickAdd(amount: number): Promise<void> {
+    const water = this.drinkService.types().find((t) => t.name === 'Wasser') ?? this.drinkService.types()[0];
+    if (!water) return;
+    try {
+      await this.drinkService.add({
+        type_id: water.id,
+        amount_ml: amount,
+        drunk_at: new Date().toISOString(),
+        note: null,
+        photo_url: null,
+      });
+      const t = await this.toast.create({ message: `+${amount} ml Wasser`, duration: 1500, position: 'top' });
+      await t.present();
+    } catch (err) {
+      console.error(err);
+    }
+  }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {
     try {

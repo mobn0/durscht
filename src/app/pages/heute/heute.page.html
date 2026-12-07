@@ -27,6 +27,15 @@
     }
   </div>
 
+  <div class="quick">
+    @for (amount of quickAmounts; track amount) {
+      <ion-button fill="outline" (click)="quickAdd(amount)">
+        <ion-icon slot="start" name="water"></ion-icon>
+        {{ amount }} ml
+      </ion-button>
+    }
+  </div>
+
   <ion-list-header>
     <ion-label>Getränke heute</ion-label>
   </ion-list-header>
@@ -41,4 +50,10 @@
       </ion-item>
     }
   </ion-list>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/drink/new">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

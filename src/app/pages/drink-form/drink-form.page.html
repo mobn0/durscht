@@ -1,0 +1,79 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/heute"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Neues Getränk</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h3>Was?</h3>
+  <div class="types">
+    @for (type of drinkService.types(); track type.id) {
+      <button
+        type="button"
+        class="type"
+        [class.selected]="type.id === typeId()"
+        [style.--type-color]="type.color"
+        (click)="selectType(type.id)"
+      >
+        <ion-icon [name]="type.icon"></ion-icon>
+        <span>{{ type.name }}</span>
+      </button>
+    }
+  </div>
+
+  <h3>Wie viel?</h3>
+  <div class="presets">
+    @for (p of presets; track p) {
+      <ion-chip [outline]="amount !== p" color="primary" (click)="amount = p">{{ p }} ml</ion-chip>
+    }
+  </div>
+  <ion-list [inset]="true">
+    <ion-item>
+      <ion-input
+        label="Menge"
+        labelPlacement="stacked"
+        type="number"
+        inputmode="numeric"
+        [min]="1"
+        [max]="5000"
+        [(ngModel)]="amount"
+      >
+        <span slot="end">ml</span>
+      </ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>Zeit</ion-label>
+      <ion-datetime-button datetime="drunk-at"></ion-datetime-button>
+    </ion-item>
+    <ion-item>
+      <ion-textarea label="Notiz" labelPlacement="stacked" [autoGrow]="true" [(ngModel)]="note"></ion-textarea>
+    </ion-item>
+  </ion-list>
+
+  <ion-modal [keepContentsMounted]="true">
+    <ng-template>
+      <ion-datetime
+        id="drunk-at"
+        presentation="date-time"
+        locale="de-CH"
+        hourCycle="h23"
+        doneText="OK"
+        cancelText="Abbrechen"
+        [(ngModel)]="drunkAt"
+        [showDefaultButtons]="true"
+      >
+      </ion-datetime>
+    </ng-template>
+  </ion-modal>
+
+  <ion-button expand="block" [disabled]="!valid || saving()" (click)="save()">
+    @if (saving()) {
+      <ion-spinner name="crescent"></ion-spinner>
+    } @else {
+      Speichern
+    }
+  </ion-button>
+</ion-content>

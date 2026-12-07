@@ -25,3 +25,14 @@
   margin-top: 4px;
   color: var(--ion-color-medium);
 }
+
+.quick {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+ion-list {
+  padding-bottom: 80px;
+}
