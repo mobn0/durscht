@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
+  appId: 'ch.mobn0.durscht',
   appName: 'durscht',
   webDir: 'www',
   plugins: {
