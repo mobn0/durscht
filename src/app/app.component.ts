@@ -3,6 +3,7 @@ import { ToastController } from '@ionic/angular/lazy';
 import { DrinkService } from './services/drink.service';
 import { ReminderService } from './services/reminder.service';
 import { SettingsService } from './services/settings.service';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,8 @@ export class AppComponent {
   private toast = inject(ToastController);
   private settings = inject(SettingsService);
   private reminders = inject(ReminderService);
+  // injected here so the theme gets applied on start
+  private theme = inject(ThemeService);
 
   private ready = false;
   private lastTotal = 0;

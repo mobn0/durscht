@@ -100,6 +100,28 @@
 
   <ion-list [inset]="true">
     <ion-list-header>
+      <ion-label>Darstellung</ion-label>
+    </ion-list-header>
+    <ion-item lines="none">
+      <ion-segment [value]="themeMode()" (ionChange)="setTheme($any($event).detail.value)">
+        <ion-segment-button value="system">
+          <ion-icon name="phone-portrait-outline"></ion-icon>
+          <ion-label>System</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="light">
+          <ion-icon name="sunny"></ion-icon>
+          <ion-label>Hell</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="dark">
+          <ion-icon name="moon"></ion-icon>
+          <ion-label>Dunkel</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-item>
+  </ion-list>
+
+  <ion-list [inset]="true">
+    <ion-list-header>
       <ion-label>Info</ion-label>
     </ion-list-header>
     <ion-item>

@@ -25,6 +25,15 @@ export class EinstellungenPage {
   intervals = [1, 2, 3, 4];
   reminderTimes = computed(() => this.reminders.reminderHours(this.settings()));
 
+  themeMode = computed(() => {
+    const dark = this.settings().darkMode;
+    return dark === null ? 'system' : dark ? 'dark' : 'light';
+  });
+
+  async setTheme(mode: string): Promise<void> {
+    await this.settingsService.update({ darkMode: mode === 'system' ? null : mode === 'dark' });
+  }
+
   async setGoal(value: number): Promise<void> {
     await this.settingsService.update({ goalMl: value });
   }
