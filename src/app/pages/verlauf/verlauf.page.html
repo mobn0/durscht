@@ -5,9 +5,32 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Verlauf</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  @for (group of groups(); track group.day) {
+    <ion-list>
+      <ion-list-header>
+        <ion-label>{{ group.date | date: 'EEEE, d. MMMM' }}</ion-label>
+        <ion-note class="total">{{ group.total | number }} ml</ion-note>
+      </ion-list-header>
+      @for (drink of group.drinks; track drink.id) {
+        <ion-item>
+          <app-drink-item [drink]="drink" [type]="drinkService.typeById(drink.type_id)"></app-drink-item>
+        </ion-item>
+      }
+    </ion-list>
+  } @empty {
+    <div class="empty">
+      <ion-icon name="water-outline"></ion-icon>
+      <p>Noch keine Getränke erfasst.</p>
+    </div>
+  }
 </ion-content>
