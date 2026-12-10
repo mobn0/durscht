@@ -9,7 +9,7 @@ export interface DrinkType {
 export interface Drink {
   id: string;
   created_at?: string;
-  device_id: string;
+  user_id?: string;
   type_id: number;
   amount_ml: number;
   drunk_at: string;

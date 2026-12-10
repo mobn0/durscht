@@ -13,6 +13,26 @@
 
   <ion-list [inset]="true">
     <ion-list-header>
+      <ion-label>Konto</ion-label>
+    </ion-list-header>
+    <ion-item [button]="true" (click)="editUsername()">
+      <ion-icon slot="start" name="person-circle-outline"></ion-icon>
+      <ion-label>Benutzername</ion-label>
+      <ion-note slot="end" class="value">{{ auth.username() ?? '…' }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-icon slot="start" name="mail-outline"></ion-icon>
+      <ion-label>E-Mail</ion-label>
+      <ion-note slot="end" class="value">{{ auth.user()?.email }}</ion-note>
+    </ion-item>
+    <ion-item [button]="true" [detail]="false" lines="none" (click)="logout()">
+      <ion-icon slot="start" name="log-out-outline" color="danger"></ion-icon>
+      <ion-label color="danger">Abmelden</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list [inset]="true">
+    <ion-list-header>
       <ion-label>Tagesziel</ion-label>
     </ion-list-header>
     <ion-item>
@@ -129,15 +149,10 @@
       <ion-label>Verbindung</ion-label>
       <ion-note slot="end">{{ network.label() }}</ion-note>
     </ion-item>
-    <ion-item>
+    <ion-item lines="none">
       <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
       <ion-label>Nicht synchronisiert</ion-label>
       <ion-note slot="end">{{ drinkService.pendingCount() }}</ion-note>
-    </ion-item>
-    <ion-item>
-      <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
-      <ion-label>Geräte-ID</ion-label>
-      <ion-note slot="end">{{ device.id.slice(0, 8) }}</ion-note>
     </ion-item>
   </ion-list>
 </ion-content>

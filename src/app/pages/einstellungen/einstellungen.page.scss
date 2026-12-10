@@ -3,3 +3,11 @@
   font-weight: 600;
   color: var(--ion-color-primary);
 }
+
+// long email addresses get cut off with ...
+.value {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

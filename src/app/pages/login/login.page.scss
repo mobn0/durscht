@@ -1,0 +1,87 @@
+ion-content {
+  --background: radial-gradient(circle at 50% -10%, rgba(var(--ion-color-primary-rgb), 0.22), transparent 55%),
+    var(--ion-background-color);
+}
+
+.wrap {
+  max-width: 420px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.brand {
+  text-align: center;
+
+  img {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+    box-shadow: 0 6px 20px rgba(var(--ion-color-primary-rgb), 0.35);
+  }
+
+  h1 {
+    margin: 14px 0 4px;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+ion-input {
+  --background: var(--app-card-background, var(--ion-item-background));
+}
+
+ion-button {
+  margin-top: 6px;
+  --border-radius: 12px;
+  min-height: 48px;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  &.error {
+    background: rgba(var(--ion-color-danger-rgb), 0.12);
+    color: var(--ion-color-danger);
+  }
+
+  &.info {
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    color: var(--ion-color-primary);
+  }
+}
+
+.offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}

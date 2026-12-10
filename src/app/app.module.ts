@@ -10,7 +10,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { DeviceService } from './services/device.service';
+import { AuthService } from './services/auth.service';
 import { NetworkService } from './services/network.service';
 import { SettingsService } from './services/settings.service';
 
@@ -28,10 +28,10 @@ registerLocaleData(localeDeCh);
       registrationStrategy: 'registerWhenStable:30000',
     }),
     provideAppInitializer(() => {
-      const device = inject(DeviceService);
+      const auth = inject(AuthService);
       const network = inject(NetworkService);
       const settings = inject(SettingsService);
-      return Promise.all([device.init(), network.init(), settings.init()]);
+      return Promise.all([auth.init(), network.init(), settings.init()]);
     }),
   ],
   bootstrap: [AppComponent],

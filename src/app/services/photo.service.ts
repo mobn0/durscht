@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
 import { environment } from '../../environments/environment';
 import { uuid } from '../utils/uuid';
-import { DeviceService } from './device.service';
+import { AuthService } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
 const BUCKET = 'drink-photos';
@@ -12,7 +12,7 @@ const BUCKET = 'drink-photos';
 })
 export class PhotoService {
   private supabase = inject(SupabaseService);
-  private device = inject(DeviceService);
+  private auth = inject(AuthService);
 
   // returns a path that can be used as <img src>
   async takePhoto(): Promise<string | null> {
@@ -54,7 +54,8 @@ export class PhotoService {
     const blob = await (await fetch(localPath)).blob();
     const type = blob.type || 'image/jpeg';
     const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-    const name = `${this.device.id}/${uuid()}.${ext}`;
+    // every user has an own folder, the storage policy checks that
+    const name = `${this.auth.userId()}/${uuid()}.${ext}`;
 
     const storage = this.supabase.client.storage.from(BUCKET);
     const { error } = await storage.upload(name, blob, { contentType: type });

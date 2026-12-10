@@ -1,23 +1,32 @@
-import { inject, Injectable } from '@angular/core';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Injectable } from '@angular/core';
+import { Preferences } from '@capacitor/preferences';
+import { createClient, SupabaseClient, SupportedStorage } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
-import { DeviceService } from './device.service';
+
+export const AUTH_STORAGE_KEY = 'durscht-auth';
+
+// the login session is saved with capacitor preferences, so you stay logged in after closing the app
+const preferencesStorage: SupportedStorage = {
+  getItem: async (key) => (await Preferences.get({ key })).value,
+  setItem: async (key, value) => {
+    await Preferences.set({ key, value });
+  },
+  removeItem: async (key) => {
+    await Preferences.remove({ key });
+  },
+};
 
 @Injectable({
   providedIn: 'root',
 })
 export class SupabaseService {
-  private device = inject(DeviceService);
-  private supabase?: SupabaseClient;
-
-  get client(): SupabaseClient {
-    if (!this.supabase) {
-      // the row level security policies check the x-device-id header
-      this.supabase = createClient(environment.supabaseUrl, environment.supabaseKey, {
-        global: { headers: { 'x-device-id': this.device.id } },
-        auth: { persistSession: false },
-      });
-    }
-    return this.supabase;
-  }
+  readonly client: SupabaseClient = createClient(environment.supabaseUrl, environment.supabaseKey, {
+    auth: {
+      storage: preferencesStorage,
+      storageKey: AUTH_STORAGE_KEY,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    },
+  });
 }

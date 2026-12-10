@@ -2,8 +2,9 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { Drink, DrinkInput, DrinkType } from '../models/drink';
 import { daysAgo, isToday } from '../utils/date';
+import { isNetworkError } from '../utils/errors';
 import { uuid } from '../utils/uuid';
-import { DeviceService } from './device.service';
+import { AuthService } from './auth.service';
 import { NetworkService } from './network.service';
 import { PhotoService } from './photo.service';
 import { StorageService } from './storage.service';
@@ -14,13 +15,14 @@ type QueueOp = { kind: 'upsert'; drink: Drink } | { kind: 'delete'; id: string }
 const DRINKS_KEY = 'drinks_cache';
 const TYPES_KEY = 'types_cache';
 const QUEUE_KEY = 'drink_queue';
+const OWNER_KEY = 'cache_owner';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrinkService {
   private supabase = inject(SupabaseService);
-  private device = inject(DeviceService);
+  private auth = inject(AuthService);
   private photos = inject(PhotoService);
   private network = inject(NetworkService);
   private storage = inject(StorageService);
@@ -40,6 +42,7 @@ export class DrinkService {
 
   constructor() {
     this.network.reconnected$.subscribe(() => {
+      if (!this.auth.userId()) return;
       this.load().catch((err) => console.warn('reload after reconnect failed', err));
     });
   }
@@ -53,6 +56,7 @@ export class DrinkService {
   }
 
   async load(): Promise<void> {
+    if (!this.auth.userId()) return;
     if (!this.restored) {
       await this.restoreCache();
     }
@@ -75,7 +79,7 @@ export class DrinkService {
     const drink: Drink = {
       ...input,
       id: uuid(),
-      device_id: this.device.id,
+      user_id: this.auth.userId() ?? undefined,
       photo_url: await this.storablePhoto(input.photo_url),
     };
     this.drinks.update((list) => sortDrinks([drink, ...list]));
@@ -94,9 +98,17 @@ export class DrinkService {
     await this.enqueue({ kind: 'delete', id });
   }
 
+  // after logout: nothing of the old account stays on the device
+  async reset(): Promise<void> {
+    this.drinks.set([]);
+    this.queue.set([]);
+    this.restored = false;
+    await this.storage.remove(DRINKS_KEY, QUEUE_KEY, OWNER_KEY);
+  }
+
   // sends all queued changes to supabase, stops if the network is gone
   async sync(): Promise<void> {
-    if (this.syncing || !this.network.connected()) return;
+    if (this.syncing || !this.network.connected() || !this.auth.userId()) return;
     this.syncing = true;
     try {
       while (this.queue().length > 0) {
@@ -138,9 +150,9 @@ export class DrinkService {
       await this.saveCache();
     }
 
+    // user_id is filled in by the database (default auth.uid())
     const { error } = await client.from('drinks').upsert({
       id: drink.id,
-      device_id: drink.device_id,
       type_id: drink.type_id,
       amount_ml: drink.amount_ml,
       drunk_at: drink.drunk_at,
@@ -192,6 +204,13 @@ export class DrinkService {
   }
 
   private async restoreCache(): Promise<void> {
+    // the cache belongs to one account, if someone else logs in it gets thrown away
+    const owner = await this.storage.get<string | null>(OWNER_KEY, null);
+    if (owner !== this.auth.userId()) {
+      await this.storage.remove(DRINKS_KEY, QUEUE_KEY);
+      await this.storage.set(OWNER_KEY, this.auth.userId());
+    }
+
     const [drinks, types, queue] = await Promise.all([
       this.storage.get<Drink[]>(DRINKS_KEY, []),
       this.storage.get<DrinkType[]>(TYPES_KEY, []),
@@ -210,10 +229,4 @@ export class DrinkService {
 
 function sortDrinks(list: Drink[]): Drink[] {
   return [...list].sort((a, b) => b.drunk_at.localeCompare(a.drunk_at));
-}
-
-function isNetworkError(err: unknown): boolean {
-  if (err instanceof TypeError) return true;
-  const message = (err as { message?: string })?.message ?? '';
-  return /fetch|network|load failed/i.test(message);
 }

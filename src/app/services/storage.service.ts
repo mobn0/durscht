@@ -19,4 +19,8 @@ export class StorageService {
   async set(key: string, value: unknown): Promise<void> {
     await Preferences.set({ key, value: JSON.stringify(value) });
   }
+
+  async remove(...keys: string[]): Promise<void> {
+    await Promise.all(keys.map((key) => Preferences.remove({ key })));
+  }
 }

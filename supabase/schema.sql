@@ -1,5 +1,7 @@
 -- durscht database schema
 -- run this in the supabase SQL editor of a new project
+-- (Authentication -> Sign In / Providers -> Email: turn off "Confirm email",
+-- otherwise new users have to confirm their email before they can log in)
 
 -- drink types (lookup table)
 create table public.drink_types (
@@ -19,11 +21,20 @@ insert into public.drink_types (name, icon, color, sort) values
   ('Süssgetränk', 'flask', '#e53935', 6),
   ('Anderes', 'ellipsis-horizontal-circle', '#757575', 7);
 
+-- profiles (one per user, the username is shown in the leaderboard)
+create table public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  username text not null check (char_length(username) between 2 and 24),
+  created_at timestamptz not null default now()
+);
+
+create unique index profiles_username_key on public.profiles (lower(username));
+
 -- drinks (one row per drink a user logs)
 create table public.drinks (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  device_id text not null,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   type_id bigint not null references public.drink_types (id),
   amount_ml integer not null check (amount_ml between 1 and 5000),
   drunk_at timestamptz not null default now(),
@@ -31,20 +42,55 @@ create table public.drinks (
   photo_url text
 );
 
-create index drinks_device_id_drunk_at_idx on public.drinks (device_id, drunk_at desc);
+create index drinks_user_id_drunk_at_idx on public.drinks (user_id, drunk_at desc);
 
--- there is no login, every device sends its own id in the x-device-id header
-create or replace function public.request_device_id()
-returns text
-language sql
-stable
+-- creates the profile when someone registers, the username comes from the sign up metadata
+create function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
 set search_path = ''
 as $$
-  select coalesce(current_setting('request.headers', true)::json ->> 'x-device-id', '')
+declare
+  base text := left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'username'), ''), split_part(new.email, '@', 1)), 20);
+  candidate text;
+begin
+  if char_length(base) < 2 then
+    base := 'user';
+  end if;
+  candidate := base;
+  -- if two people register with the same name at the same time, the second one gets a number
+  while exists (select 1 from public.profiles where lower(username) = lower(candidate)) loop
+    candidate := base || floor(random() * 1000)::int;
+  end loop;
+  insert into public.profiles (id, username) values (new.id, candidate);
+  return new;
+end;
 $$;
 
--- row level security
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- the register form checks if a username is still free
+create function public.username_available(name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (select 1 from public.profiles where lower(username) = lower(trim(name)));
+$$;
+
+revoke execute on function public.username_available(text) from public;
+grant execute on function public.username_available(text) to anon;
+
+-- row level security: everyone only sees their own data
 alter table public.drink_types enable row level security;
+alter table public.profiles enable row level security;
 alter table public.drinks enable row level security;
 
 create policy "Drink types are viewable by everyone"
@@ -52,36 +98,52 @@ create policy "Drink types are viewable by everyone"
   to anon, authenticated
   using (true);
 
-create policy "Devices can read their own drinks"
+create policy "Users can read their own profile"
+  on public.profiles for select
+  to authenticated
+  using (id = (select auth.uid()));
+
+create policy "Users can update their own profile"
+  on public.profiles for update
+  to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
+
+create policy "Users can read their own drinks"
   on public.drinks for select
-  to anon, authenticated
-  using (device_id = public.request_device_id());
+  to authenticated
+  using (user_id = (select auth.uid()));
 
-create policy "Devices can add their own drinks"
+create policy "Users can add their own drinks"
   on public.drinks for insert
-  to anon, authenticated
-  with check (device_id = public.request_device_id());
+  to authenticated
+  with check (user_id = (select auth.uid()));
 
-create policy "Devices can update their own drinks"
+create policy "Users can update their own drinks"
   on public.drinks for update
-  to anon, authenticated
-  using (device_id = public.request_device_id())
-  with check (device_id = public.request_device_id());
+  to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
-create policy "Devices can delete their own drinks"
+create policy "Users can delete their own drinks"
   on public.drinks for delete
-  to anon, authenticated
-  using (device_id = public.request_device_id());
+  to authenticated
+  using (user_id = (select auth.uid()));
 
+revoke all on public.profiles from anon, authenticated;
+revoke all on public.drinks from anon, authenticated;
 grant select on public.drink_types to anon, authenticated;
-grant select, insert, update, delete on public.drinks to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant update (username) on public.profiles to authenticated;
+grant select, insert, update, delete on public.drinks to authenticated;
 
 -- storage bucket for drink photos (public, so images can be shown by url)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('drink-photos', 'drink-photos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 
-create policy "Anyone can upload drink photos"
+-- photos go into a folder named after the user id
+create policy "Users can upload their own drink photos"
   on storage.objects for insert
-  to anon, authenticated
-  with check (bucket_id = 'drink-photos');
+  to authenticated
+  with check (bucket_id = 'drink-photos' and (storage.foldername(name))[1] = (select auth.uid()::text));
