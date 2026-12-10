@@ -10,4 +10,112 @@
       <ion-title size="large">Einstellungen</ion-title>
     </ion-toolbar>
   </ion-header>
+
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Tagesziel</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-range
+        [min]="1000"
+        [max]="4000"
+        [step]="250"
+        [snaps]="true"
+        [value]="settings().goalMl"
+        (ionChange)="setGoal($any($event).detail.value)"
+        aria-label="Tagesziel"
+      >
+        <ion-icon slot="start" name="water-outline"></ion-icon>
+        <ion-icon slot="end" name="water"></ion-icon>
+      </ion-range>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label>Ziel</ion-label>
+      <ion-note slot="end" class="goal">{{ settings().goalMl | number }} ml</ion-note>
+    </ion-item>
+  </ion-list>
+
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Erinnerungen</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-toggle [checked]="settings().remindersEnabled" (ionChange)="setReminders($any($event).detail.checked)">
+        Ans Trinken erinnern
+      </ion-toggle>
+    </ion-item>
+    @if (settings().remindersEnabled) {
+      <ion-item>
+        <ion-select
+          label="Alle"
+          interface="popover"
+          [value]="settings().reminderInterval"
+          (ionChange)="updateReminders({ reminderInterval: $any($event).detail.value })"
+        >
+          @for (i of intervals; track i) {
+            <ion-select-option [value]="i">{{ i }} {{ i === 1 ? 'Stunde' : 'Stunden' }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          label="Von"
+          interface="popover"
+          [value]="settings().reminderStart"
+          (ionChange)="updateReminders({ reminderStart: $any($event).detail.value })"
+        >
+          @for (h of hours; track h) {
+            <ion-select-option [value]="h">{{ h }}:00</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select
+          label="Bis"
+          interface="popover"
+          [value]="settings().reminderEnd"
+          (ionChange)="updateReminders({ reminderEnd: $any($event).detail.value })"
+        >
+          @for (h of hours; track h) {
+            <ion-select-option [value]="h">{{ h }}:00</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap">
+          <p>
+            Erinnerung um
+            @for (h of reminderTimes(); track h; let last = $last) {
+              {{ h }}:00{{ last ? '' : ', ' }}
+            }
+          </p>
+        </ion-label>
+      </ion-item>
+    }
+    <ion-item [button]="true" [detail]="false" (click)="testNotification()">
+      <ion-icon slot="start" name="notifications"></ion-icon>
+      <ion-label>Test-Benachrichtigung senden</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Info</ion-label>
+    </ion-list-header>
+    <ion-item>
+      <ion-icon slot="start" [name]="network.connected() ? 'wifi' : 'cloud-offline'"></ion-icon>
+      <ion-label>Verbindung</ion-label>
+      <ion-note slot="end">{{ network.label() }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+      <ion-label>Nicht synchronisiert</ion-label>
+      <ion-note slot="end">{{ drinkService.pendingCount() }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-icon slot="start" name="phone-portrait-outline"></ion-icon>
+      <ion-label>Geräte-ID</ion-label>
+      <ion-note slot="end">{{ device.id.slice(0, 8) }}</ion-note>
+    </ion-item>
+  </ion-list>
 </ion-content>
