@@ -60,6 +60,27 @@
     </ion-item>
   </ion-list>
 
+  <h3>Foto</h3>
+  @if (photo(); as src) {
+    <div class="photo">
+      <img [src]="src" alt="Foto vom Getränk" />
+      <ion-button size="small" color="dark" class="remove" (click)="removePhoto()" aria-label="Foto entfernen">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </div>
+  } @else {
+    <div class="photo-buttons">
+      <ion-button fill="outline" (click)="takePhoto()">
+        <ion-icon slot="start" name="camera"></ion-icon>
+        Foto aufnehmen
+      </ion-button>
+      <ion-button fill="outline" (click)="takePhoto(true)">
+        <ion-icon slot="start" name="image"></ion-icon>
+        Galerie
+      </ion-button>
+    </div>
+  }
+
   <ion-modal [keepContentsMounted]="true">
     <ng-template>
       <ion-datetime
@@ -76,7 +97,7 @@
     </ng-template>
   </ion-modal>
 
-  <ion-button expand="block" [disabled]="!valid || saving()" (click)="save()">
+  <ion-button class="save" expand="block" [disabled]="!valid || saving()" (click)="save()">
     @if (saving()) {
       <ion-spinner name="crescent"></ion-spinner>
     } @else {

@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { AlertController, NavController, ToastController } from '@ionic/angular/lazy';
 import { Drink } from '../../models/drink';
 import { DrinkService } from '../../services/drink.service';
+import { PhotoService } from '../../services/photo.service';
 import { toLocalIso } from '../../utils/date';
 
 @Component({
@@ -16,6 +17,7 @@ export class DrinkFormPage implements OnInit {
   private nav = inject(NavController);
   private alert = inject(AlertController);
   private toast = inject(ToastController);
+  private photoService = inject(PhotoService);
   drinkService = inject(DrinkService);
 
   presets = [150, 200, 250, 330, 500, 750];
@@ -25,6 +27,7 @@ export class DrinkFormPage implements OnInit {
   amount: number | null = 250;
   drunkAt = toLocalIso(new Date());
   note = '';
+  photo = signal<string | null>(null);
   saving = signal(false);
   editing = signal<Drink | null>(null);
 
@@ -48,10 +51,25 @@ export class DrinkFormPage implements OnInit {
     this.amount = drink.amount_ml;
     this.drunkAt = toLocalIso(new Date(drink.drunk_at));
     this.note = drink.note ?? '';
+    this.photo.set(drink.photo_url);
   }
 
   selectType(id: number): void {
     this.chosenType.set(id);
+  }
+
+  async takePhoto(fromGallery = false): Promise<void> {
+    try {
+      const path = fromGallery ? await this.photoService.chooseFromGallery() : await this.photoService.takePhoto();
+      if (path) this.photo.set(path);
+    } catch (err) {
+      // user cancelled or no permission
+      console.warn('photo', err);
+    }
+  }
+
+  removePhoto(): void {
+    this.photo.set(null);
   }
 
   get valid(): boolean {
