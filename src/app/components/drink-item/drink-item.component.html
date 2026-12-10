@@ -1,6 +1,10 @@
-<div class="icon" [style.background]="type()?.color ?? 'var(--ion-color-medium)'">
-  <ion-icon [name]="type()?.icon ?? 'water'"></ion-icon>
-</div>
+@if (drink().photo_url; as photo) {
+  <img class="icon" [src]="photo" alt="" loading="lazy" />
+} @else {
+  <div class="icon" [style.background]="type()?.color ?? 'var(--ion-color-medium)'">
+    <ion-icon [name]="type()?.icon ?? 'water'"></ion-icon>
+  </div>
+}
 <ion-label>
   <h2>{{ type()?.name ?? 'Getränk' }}</h2>
   @if (drink().note) {

@@ -1,10 +1,19 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
+import { environment } from '../../environments/environment';
+import { uuid } from '../utils/uuid';
+import { DeviceService } from './device.service';
+import { SupabaseService } from './supabase.service';
+
+const BUCKET = 'drink-photos';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PhotoService {
+  private supabase = inject(SupabaseService);
+  private device = inject(DeviceService);
+
   // returns a path that can be used as <img src>
   async takePhoto(): Promise<string | null> {
     const result = await Camera.takePhoto({
@@ -24,5 +33,22 @@ export class PhotoService {
       targetWidth: 1024,
     });
     return results[0]?.webPath ?? null;
+  }
+
+  isUploaded(url: string): boolean {
+    return url.startsWith(environment.supabaseUrl);
+  }
+
+  // uploads a local photo (webPath, blob: or data: url) and returns the public url
+  async upload(localPath: string): Promise<string> {
+    const blob = await (await fetch(localPath)).blob();
+    const type = blob.type || 'image/jpeg';
+    const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+    const name = `${this.device.id}/${uuid()}.${ext}`;
+
+    const storage = this.supabase.client.storage.from(BUCKET);
+    const { error } = await storage.upload(name, blob, { contentType: type });
+    if (error) throw error;
+    return storage.getPublicUrl(name).data.publicUrl;
   }
 }

@@ -86,12 +86,13 @@ export class DrinkFormPage implements OnInit {
         amount_ml: Math.round(this.amount),
         drunk_at: new Date(this.drunkAt).toISOString(),
         note: this.note.trim() || null,
+        photo_url: this.photo(),
       };
       const existing = this.editing();
       if (existing) {
         await this.drinkService.update({ ...existing, ...values });
       } else {
-        await this.drinkService.add({ ...values, photo_url: null });
+        await this.drinkService.add(values);
       }
       await this.showToast('Gespeichert');
       this.nav.back();

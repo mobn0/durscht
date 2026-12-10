@@ -3,6 +3,7 @@ import { Drink, DrinkInput, DrinkType } from '../models/drink';
 import { daysAgo, isToday } from '../utils/date';
 import { uuid } from '../utils/uuid';
 import { DeviceService } from './device.service';
+import { PhotoService } from './photo.service';
 import { SupabaseService } from './supabase.service';
 
 @Injectable({
@@ -11,6 +12,7 @@ import { SupabaseService } from './supabase.service';
 export class DrinkService {
   private supabase = inject(SupabaseService);
   private device = inject(DeviceService);
+  private photos = inject(PhotoService);
 
   readonly drinks = signal<Drink[]>([]);
   readonly types = signal<DrinkType[]>([]);
@@ -54,6 +56,7 @@ export class DrinkService {
 
   async add(input: DrinkInput): Promise<Drink> {
     const drink: Drink = { ...input, id: uuid(), device_id: this.device.id };
+    drink.photo_url = await this.uploadPhoto(drink.photo_url);
     const { error } = await this.supabase.client.from('drinks').insert(drink);
     if (error) throw error;
     this.drinks.update((list) => sortDrinks([drink, ...list]));
@@ -61,6 +64,7 @@ export class DrinkService {
   }
 
   async update(drink: Drink): Promise<void> {
+    drink = { ...drink, photo_url: await this.uploadPhoto(drink.photo_url) };
     const { error } = await this.supabase.client
       .from('drinks')
       .update({
@@ -79,6 +83,11 @@ export class DrinkService {
     const { error } = await this.supabase.client.from('drinks').delete().eq('id', id);
     if (error) throw error;
     this.drinks.update((list) => list.filter((d) => d.id !== id));
+  }
+
+  private async uploadPhoto(url: string | null): Promise<string | null> {
+    if (!url || this.photos.isUploaded(url)) return url;
+    return this.photos.upload(url);
   }
 }
 
