@@ -1,3 +1,18 @@
+.net {
+  margin-inline-end: 12px;
+}
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+}
+
 .progress {
   display: flex;
   flex-direction: column;

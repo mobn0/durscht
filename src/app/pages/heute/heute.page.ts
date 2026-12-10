@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { DrinkService } from '../../services/drink.service';
+import { NetworkService } from '../../services/network.service';
 
 @Component({
   selector: 'app-heute',
@@ -10,6 +11,7 @@ import { DrinkService } from '../../services/drink.service';
 })
 export class HeutePage {
   drinkService = inject(DrinkService);
+  network = inject(NetworkService);
   private toast = inject(ToastController);
 
   quickAmounts = [250, 330, 500];

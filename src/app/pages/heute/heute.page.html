@@ -1,7 +1,17 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Heute</ion-title>
+    <ion-chip slot="end" [color]="network.connected() ? 'success' : 'warning'" class="net">
+      <ion-icon [name]="network.connected() ? (network.type() === 'cellular' ? 'cellular' : 'wifi') : 'cloud-offline'"></ion-icon>
+      <ion-label>{{ network.label() }}</ion-label>
+    </ion-chip>
   </ion-toolbar>
+  @if (!network.connected()) {
+    <div class="offline-banner">
+      <ion-icon name="cloud-offline"></ion-icon>
+      Du bist offline
+    </div>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true">

@@ -9,6 +9,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular/lazy';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { DeviceService } from './services/device.service';
+import { NetworkService } from './services/network.service';
 
 registerLocaleData(localeDeCh);
 
@@ -18,7 +19,11 @@ registerLocaleData(localeDeCh);
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: LOCALE_ID, useValue: 'de-CH' },
-    provideAppInitializer(() => inject(DeviceService).init()),
+    provideAppInitializer(() => {
+      const device = inject(DeviceService);
+      const network = inject(NetworkService);
+      return Promise.all([device.init(), network.init()]);
+    }),
   ],
   bootstrap: [AppComponent],
 })
