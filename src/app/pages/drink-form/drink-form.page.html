@@ -3,7 +3,14 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/heute"></ion-back-button>
     </ion-buttons>
-    <ion-title>Neues Getränk</ion-title>
+    <ion-title>{{ editing() ? 'Getränk bearbeiten' : 'Neues Getränk' }}</ion-title>
+    @if (editing()) {
+      <ion-buttons slot="end">
+        <ion-button color="danger" (click)="confirmDelete()" aria-label="Löschen">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 

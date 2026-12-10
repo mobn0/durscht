@@ -22,9 +22,16 @@
         <ion-note class="total">{{ group.total | number }} ml</ion-note>
       </ion-list-header>
       @for (drink of group.drinks; track drink.id) {
-        <ion-item>
-          <app-drink-item [drink]="drink" [type]="drinkService.typeById(drink.type_id)"></app-drink-item>
-        </ion-item>
+        <ion-item-sliding #sliding>
+          <ion-item [routerLink]="['/drink', drink.id]" [detail]="false" [button]="true">
+            <app-drink-item [drink]="drink" [type]="drinkService.typeById(drink.type_id)"></app-drink-item>
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option color="danger" expandable (click)="remove(drink, sliding)">
+              <ion-icon slot="icon-only" name="trash"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
       }
     </ion-list>
   } @empty {

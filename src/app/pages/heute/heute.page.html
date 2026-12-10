@@ -41,7 +41,7 @@
   </ion-list-header>
   <ion-list>
     @for (drink of drinkService.todayDrinks(); track drink.id) {
-      <ion-item>
+      <ion-item [routerLink]="['/drink', drink.id]" [detail]="false" [button]="true">
         <app-drink-item [drink]="drink" [type]="drinkService.typeById(drink.type_id)"></app-drink-item>
       </ion-item>
     } @empty {

@@ -9,6 +9,10 @@ const routes: Routes = [
   {
     path: 'drink/new',
     loadChildren: () => import('./pages/drink-form/drink-form.module').then(m => m.DrinkFormPageModule)
+  },
+  {
+    path: 'drink/:id',
+    loadChildren: () => import('./pages/drink-form/drink-form.module').then(m => m.DrinkFormPageModule)
   }
 ];
 @NgModule({

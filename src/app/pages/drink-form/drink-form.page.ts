@@ -1,5 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { NavController, ToastController } from '@ionic/angular/lazy';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { AlertController, NavController, ToastController } from '@ionic/angular/lazy';
+import { Drink } from '../../models/drink';
 import { DrinkService } from '../../services/drink.service';
 import { toLocalIso } from '../../utils/date';
 
@@ -9,8 +11,10 @@ import { toLocalIso } from '../../utils/date';
   styleUrls: ['drink-form.page.scss'],
   standalone: false,
 })
-export class DrinkFormPage {
+export class DrinkFormPage implements OnInit {
+  private route = inject(ActivatedRoute);
   private nav = inject(NavController);
+  private alert = inject(AlertController);
   private toast = inject(ToastController);
   drinkService = inject(DrinkService);
 
@@ -22,6 +26,29 @@ export class DrinkFormPage {
   drunkAt = toLocalIso(new Date());
   note = '';
   saving = signal(false);
+  editing = signal<Drink | null>(null);
+
+  async ngOnInit(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+
+    let drink = this.drinkService.getDrink(id);
+    if (!drink) {
+      // opened directly via url, list is not loaded yet
+      await this.drinkService.load();
+      drink = this.drinkService.getDrink(id);
+    }
+    if (!drink) {
+      await this.showToast('Getränk nicht gefunden', 'danger');
+      this.nav.navigateBack('/tabs/verlauf');
+      return;
+    }
+    this.editing.set(drink);
+    this.chosenType.set(drink.type_id);
+    this.amount = drink.amount_ml;
+    this.drunkAt = toLocalIso(new Date(drink.drunk_at));
+    this.note = drink.note ?? '';
+  }
 
   selectType(id: number): void {
     this.chosenType.set(id);
@@ -36,13 +63,18 @@ export class DrinkFormPage {
     if (!this.valid || typeId === null || !this.amount) return;
     this.saving.set(true);
     try {
-      await this.drinkService.add({
+      const values = {
         type_id: typeId,
         amount_ml: Math.round(this.amount),
         drunk_at: new Date(this.drunkAt).toISOString(),
         note: this.note.trim() || null,
-        photo_url: null,
-      });
+      };
+      const existing = this.editing();
+      if (existing) {
+        await this.drinkService.update({ ...existing, ...values });
+      } else {
+        await this.drinkService.add({ ...values, photo_url: null });
+      }
       await this.showToast('Gespeichert');
       this.nav.back();
     } catch (err) {
@@ -50,6 +82,31 @@ export class DrinkFormPage {
       await this.showToast('Speichern fehlgeschlagen', 'danger');
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  async confirmDelete(): Promise<void> {
+    const drink = this.editing();
+    if (!drink) return;
+    const alert = await this.alert.create({
+      header: 'Löschen?',
+      message: 'Willst du dieses Getränk wirklich löschen?',
+      buttons: [
+        { text: 'Abbrechen', role: 'cancel' },
+        { text: 'Löschen', role: 'destructive', handler: () => this.delete(drink.id) },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async delete(id: string): Promise<void> {
+    try {
+      await this.drinkService.remove(id);
+      await this.showToast('Gelöscht');
+      this.nav.back();
+    } catch (err) {
+      console.error(err);
+      await this.showToast('Löschen fehlgeschlagen', 'danger');
     }
   }
 

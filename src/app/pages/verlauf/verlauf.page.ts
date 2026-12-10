@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { RefresherCustomEvent } from '@ionic/angular/lazy';
+import { IonItemSliding, RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { Drink } from '../../models/drink';
 import { DrinkService } from '../../services/drink.service';
 
@@ -18,6 +18,7 @@ interface DayGroup {
 })
 export class VerlaufPage {
   drinkService = inject(DrinkService);
+  private toast = inject(ToastController);
 
   groups = computed<DayGroup[]>(() => {
     const map = new Map<string, Drink[]>();
@@ -32,6 +33,17 @@ export class VerlaufPage {
       drinks,
     }));
   });
+
+  async remove(drink: Drink, sliding: IonItemSliding): Promise<void> {
+    await sliding.close();
+    try {
+      await this.drinkService.remove(drink.id);
+      const t = await this.toast.create({ message: 'Gelöscht', duration: 1500, position: 'top' });
+      await t.present();
+    } catch (err) {
+      console.error(err);
+    }
+  }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {
     try {
