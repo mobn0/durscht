@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { IonItemSliding, RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { Drink } from '../../models/drink';
 import { DrinkService } from '../../services/drink.service';
+import { dayKey, fromDayKey } from '../../utils/date';
 
 interface DayGroup {
   day: string;
@@ -23,12 +24,12 @@ export class VerlaufPage {
   groups = computed<DayGroup[]>(() => {
     const map = new Map<string, Drink[]>();
     for (const drink of this.drinkService.drinks()) {
-      const day = drink.drunk_at.slice(0, 10);
+      const day = dayKey(drink.drunk_at);
       map.set(day, [...(map.get(day) ?? []), drink]);
     }
     return [...map.entries()].map(([day, drinks]) => ({
       day,
-      date: new Date(day),
+      date: fromDayKey(day),
       total: drinks.reduce((sum, d) => sum + d.amount_ml, 0),
       drinks,
     }));
