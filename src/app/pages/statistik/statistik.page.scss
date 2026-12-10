@@ -10,7 +10,8 @@
   gap: 2px;
   padding: 12px;
   border-radius: 14px;
-  background: var(--ion-color-step-50, var(--ion-color-light));
+  background: var(--app-card-background);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 
   ion-icon {
     font-size: 22px;

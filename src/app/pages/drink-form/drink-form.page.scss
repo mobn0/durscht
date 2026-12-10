@@ -17,8 +17,9 @@ h3 {
   padding: 10px 4px;
   border-radius: 12px;
   border: 2px solid transparent;
-  background: var(--ion-color-light);
+  background: var(--app-card-background);
   color: var(--ion-text-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   font-size: 0.75rem;
 
   ion-icon {
