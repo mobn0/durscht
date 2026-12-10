@@ -2,12 +2,77 @@
   <ion-toolbar>
     <ion-title>Statistik</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="range()" (ionChange)="setRange($event.detail.value)">
+      <ion-segment-button [value]="7">
+        <ion-label>7 Tage</ion-label>
+      </ion-segment-button>
+      <ion-segment-button [value]="30">
+        <ion-label>30 Tage</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Statistik</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="cards">
+    <div class="card">
+      <ion-icon name="water" color="primary"></ion-icon>
+      <strong>{{ average() | number }} ml</strong>
+      <span>Ø pro Tag</span>
+    </div>
+    <div class="card">
+      <ion-icon name="checkmark-circle" color="success"></ion-icon>
+      <strong>{{ goalDays() }} / {{ range() }}</strong>
+      <span>Ziel erreicht</span>
+    </div>
+    <div class="card">
+      <ion-icon name="flame" color="warning"></ion-icon>
+      <strong>{{ streak() }} {{ streak() === 1 ? 'Tag' : 'Tage' }}</strong>
+      <span>Serie</span>
+    </div>
+    <div class="card">
+      <ion-icon name="trophy" color="tertiary"></ion-icon>
+      <strong>{{ total() / 1000 | number: '1.0-1' }} l</strong>
+      <span>Total</span>
+    </div>
+  </div>
+
+  <h3>Pro Tag</h3>
+  <div class="chart" [class.wide]="range() === 30">
+    <div class="goal-line" [style.bottom.%]="goalLine()">
+      <span>Ziel</span>
+    </div>
+    @for (day of days(); track day.key) {
+      <div class="bar-wrap">
+        <div
+          class="bar"
+          [class.reached]="day.total >= goal()"
+          [style.height.%]="barHeight(day.total)"
+          [title]="(day.total | number) + ' ml'"
+        ></div>
+        @if (range() === 7) {
+          <span class="day">{{ day.date | date: 'EEEEEE' }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <h3>Nach Getränk</h3>
+  @for (entry of byType(); track entry.type?.id) {
+    <div class="type-row">
+      <ion-icon [name]="entry.type?.icon ?? 'water'" [style.color]="entry.type?.color"></ion-icon>
+      <div class="type-info">
+        <div class="type-label">
+          <span>{{ entry.type?.name ?? 'Getränk' }}</span>
+          <span>{{ entry.ml | number }} ml</span>
+        </div>
+        <div class="type-bar">
+          <div [style.width.%]="entry.percent" [style.background]="entry.type?.color"></div>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="empty">In diesem Zeitraum noch nichts getrunken.</p>
+  }
 </ion-content>

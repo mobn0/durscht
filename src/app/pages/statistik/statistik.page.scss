@@ -1,0 +1,138 @@
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--ion-color-step-50, var(--ion-color-light));
+
+  ion-icon {
+    font-size: 22px;
+  }
+
+  strong {
+    font-size: 1.25rem;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 24px 0 12px;
+}
+
+.chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 180px;
+  margin-top: 28px;
+  padding-bottom: 20px;
+
+  &.wide {
+    gap: 2px;
+    padding-bottom: 0;
+  }
+}
+
+.bar-wrap {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--ion-color-primary);
+  opacity: 0.7;
+  transition: height 0.4s ease;
+
+  &.reached {
+    background: var(--ion-color-success);
+    opacity: 1;
+  }
+}
+
+.day {
+  position: absolute;
+  bottom: -20px;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.goal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--ion-color-success);
+  margin-bottom: 20px;
+  z-index: 1;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    right: 0;
+    top: -18px;
+    font-size: 0.7rem;
+    color: var(--ion-color-success);
+  }
+}
+
+.wide .goal-line {
+  margin-bottom: 0;
+}
+
+.type-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.type-info {
+  flex: 1;
+}
+
+.type-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.type-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ion-color-light-shade);
+  overflow: hidden;
+
+  div {
+    height: 100%;
+    border-radius: 4px;
+  }
+}
+
+.empty {
+  color: var(--ion-color-medium);
+}
