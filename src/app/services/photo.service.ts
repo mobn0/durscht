@@ -39,6 +39,16 @@ export class PhotoService {
     return url.startsWith(environment.supabaseUrl);
   }
 
+  async toDataUrl(localPath: string): Promise<string> {
+    const blob = await (await fetch(localPath)).blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
   // uploads a local photo (webPath, blob: or data: url) and returns the public url
   async upload(localPath: string): Promise<string> {
     const blob = await (await fetch(localPath)).blob();

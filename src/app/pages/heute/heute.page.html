@@ -9,7 +9,11 @@
   @if (!network.connected()) {
     <div class="offline-banner">
       <ion-icon name="cloud-offline"></ion-icon>
-      Du bist offline
+      @if (drinkService.pendingCount() > 0) {
+        Offline – {{ drinkService.pendingCount() }} Änderung(en) werden später synchronisiert
+      } @else {
+        Offline – Einträge werden lokal gespeichert
+      }
     </div>
   }
 </ion-header>
