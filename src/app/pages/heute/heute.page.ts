@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { DrinkService } from '../../services/drink.service';
 import { NetworkService } from '../../services/network.service';
+import { SettingsService } from '../../services/settings.service';
 
 @Component({
   selector: 'app-heute',
@@ -16,7 +17,9 @@ export class HeutePage {
 
   quickAmounts = [250, 330, 500];
 
-  goal = signal(2000);
+  private settings = inject(SettingsService);
+
+  goal = computed(() => this.settings.settings().goalMl);
   total = this.drinkService.todayTotal;
   progress = computed(() => this.total() / this.goal());
   remaining = computed(() => Math.max(0, this.goal() - this.total()));

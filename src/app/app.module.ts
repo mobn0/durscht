@@ -10,6 +10,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { DeviceService } from './services/device.service';
 import { NetworkService } from './services/network.service';
+import { SettingsService } from './services/settings.service';
 
 registerLocaleData(localeDeCh);
 
@@ -22,7 +23,8 @@ registerLocaleData(localeDeCh);
     provideAppInitializer(() => {
       const device = inject(DeviceService);
       const network = inject(NetworkService);
-      return Promise.all([device.init(), network.init()]);
+      const settings = inject(SettingsService);
+      return Promise.all([device.init(), network.init(), settings.init()]);
     }),
   ],
   bootstrap: [AppComponent],
