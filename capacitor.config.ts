@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'ch.mobn0.durscht',
+  appId: 'ilv.noe.marx.durscht',
   appName: 'durscht',
   webDir: 'www',
   plugins: {

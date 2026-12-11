@@ -1,0 +1,96 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Rangliste</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="period()" (ionChange)="setPeriod($any($event).detail.value)">
+      <ion-segment-button value="today">
+        <ion-label>Heute</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="week">
+        <ion-label>Woche</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="month">
+        <ion-label>Monat</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="filter">
+    <ion-chip [outline]="!waterOnly()" color="primary" (click)="setWaterOnly(true)">
+      <ion-icon name="water"></ion-icon>
+      <ion-label>Nur Wasser</ion-label>
+    </ion-chip>
+    <ion-chip [outline]="waterOnly()" color="primary" (click)="setWaterOnly(false)">
+      <ion-icon name="beer"></ion-icon>
+      <ion-label>Alle Getränke</ion-label>
+    </ion-chip>
+  </div>
+
+  @if (!network.connected()) {
+    <div class="empty">
+      <ion-icon name="cloud-offline"></ion-icon>
+      <p>Für die Rangliste brauchst du Internet.</p>
+    </div>
+  } @else if (error()) {
+    <div class="empty">
+      <ion-icon name="alert-circle" color="danger"></ion-icon>
+      <p>{{ error() }}</p>
+      <ion-button fill="outline" (click)="refresh()">Nochmal versuchen</ion-button>
+    </div>
+  } @else if (loading() && entries().length === 0) {
+    <div class="empty">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (entries().length === 0) {
+    <div class="empty">
+      <ion-icon name="podium" color="medium"></ion-icon>
+      <p>In diesem Zeitraum hat noch niemand etwas eingetragen.</p>
+    </div>
+  } @else {
+    <div class="podium">
+      @for (p of podium(); track p.place) {
+        <div class="place" [class]="'place-' + p.place" [class.me]="p.entry.is_me">
+          <div class="avatar" [style.background]="avatarColor(p.entry.username)">
+            {{ initial(p.entry.username) }}
+            <span class="medal">{{ p.entry.rank }}</span>
+          </div>
+          <strong class="name">{{ p.entry.is_me ? 'Du' : p.entry.username }}</strong>
+          <span class="amount">{{ liters(p.entry.total_ml) }}</span>
+          <div class="block"></div>
+        </div>
+      }
+    </div>
+
+    @if (rest().length > 0) {
+      <ion-list [inset]="true">
+        @for (entry of rest(); track entry.username) {
+          <ion-item [class.me]="entry.is_me">
+            <span slot="start" class="rank">{{ entry.rank }}</span>
+            <div slot="start" class="avatar small" [style.background]="avatarColor(entry.username)">
+              {{ initial(entry.username) }}
+            </div>
+            <ion-label>
+              <h3>{{ entry.username }}</h3>
+              <p>{{ entry.drink_count }} {{ entry.drink_count === 1 ? 'Getränk' : 'Getränke' }}</p>
+            </ion-label>
+            @if (entry.is_me) {
+              <ion-badge slot="end" color="primary">Du</ion-badge>
+            }
+            <ion-note slot="end" class="amount">{{ liters(entry.total_ml) }}</ion-note>
+          </ion-item>
+        }
+      </ion-list>
+    }
+
+    @if (!me()) {
+      <p class="hint">Du bist noch nicht dabei – trink was und trag es ein!</p>
+    }
+  }
+</ion-content>

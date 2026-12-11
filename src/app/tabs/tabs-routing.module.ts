@@ -16,6 +16,10 @@ const routes: Routes = [
         loadChildren: () => import('../pages/verlauf/verlauf.module').then((m) => m.VerlaufPageModule),
       },
       {
+        path: 'rangliste',
+        loadChildren: () => import('../pages/rangliste/rangliste.module').then((m) => m.RanglistePageModule),
+      },
+      {
         path: 'statistik',
         loadChildren: () => import('../pages/statistik/statistik.module').then((m) => m.StatistikPageModule),
       },

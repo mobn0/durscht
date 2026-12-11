@@ -88,6 +88,34 @@ $$;
 revoke execute on function public.username_available(text) from public;
 grant execute on function public.username_available(text) to anon;
 
+-- leaderboard: total per user since a date. only usernames and sums are visible, no single drinks
+create function public.leaderboard(since timestamptz, water_only boolean default true)
+returns table (rank bigint, username text, total_ml bigint, drink_count bigint, is_me boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    rank() over (order by sum(d.amount_ml) desc),
+    p.username,
+    sum(d.amount_ml)::bigint,
+    count(*),
+    p.id = (select auth.uid())
+  from public.drinks d
+  join public.profiles p on p.id = d.user_id
+  join public.drink_types t on t.id = d.type_id
+  where d.drunk_at >= since
+    and d.drunk_at <= now()
+    and (not water_only or t.name = 'Wasser')
+  group by p.id, p.username
+  order by 3 desc, 2
+  limit 50;
+$$;
+
+revoke execute on function public.leaderboard(timestamptz, boolean) from public, anon;
+grant execute on function public.leaderboard(timestamptz, boolean) to authenticated;
+
 -- row level security: everyone only sees their own data
 alter table public.drink_types enable row level security;
 alter table public.profiles enable row level security;
